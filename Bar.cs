@@ -1,4 +1,5 @@
 using System.Numerics;
+using PlantsJam;
 using Raylib_cs;
 
 public class Bar(
@@ -8,7 +9,9 @@ public class Bar(
 	float aimHeight,
 	KeyboardKey key)
 {
-	private Texture2D tex = Raylib.LoadTextureFromImage(Raylib.LoadImage("./image.png"));
+	private static Sprite sunSprite = new("images/sun.png", 1, 1, Anchor.Center);
+	private static Sprite barSprite = new("images/bar.png", 1, 1, Anchor.TopCenter);
+	private static AnimatedSprite barColorSprite = new("images/bar-color.png", 3, 1, Anchor.TopCenter, 2);
 	private const float AIM_ACCEL = 1.5f;
 	private const float AIM_FAST_ACCEL = 4f;
 	private const float AIM_GRAVITY = 1f;
@@ -101,12 +104,13 @@ public class Bar(
 		}
 	}
 
-	public void Draw(float target)
+	public void Draw(float target, float delta)
 	{
-		Raylib.DrawRectangleLinesEx(new Rectangle(position.X - 2, position.Y - 2, width + 4, height + 4), 2, Color.Gray);
-		Raylib.DrawRectangle((int)position.X, (int)position.Y, (int)width, (int)height, Color.LightGray);
-		Raylib.DrawRectangle((int)position.X, (int)(position.Y + height - _aimPos * height - aimHeight / 2), (int)width, (int)aimHeight, Color.Green);
-		Raylib.DrawRectangle((int)position.X, (int)(position.Y + height - _aimPos * height - aimHeight * _sweetSpot / 2f), (int)width, (int)(aimHeight * _sweetSpot), _sweetSpotActive ? _inSweetSpot ? Color.Purple : Color.Blue : Color.Gray);
-		Raylib.DrawTexture(tex, (int)(position.X + width / 2 - tex.Width / 2), (int)(position.Y + height - target * height - tex.Height / 2), Color.White);
+		// Raylib.DrawRectangle((int)(position.X - width / 2), (int)position.Y, (int)width, (int)height, Color.LightGray);
+		Raylib.DrawRectangle((int)(position.X - width / 2), (int)(position.Y + height - _aimPos * height - aimHeight / 2), (int)width, (int)aimHeight, Color.Green);
+		Raylib.DrawRectangle((int)(position.X - width / 2), (int)(position.Y + height - _aimPos * height - aimHeight * _sweetSpot / 2f), (int)width, (int)(aimHeight * _sweetSpot), _sweetSpotActive ? _inSweetSpot ? Color.Purple : Color.Blue : Color.Gray);
+		barColorSprite.Draw(position.X, position.Y - 263, delta);
+		barSprite.Draw(position.X, position.Y - 263, 0);
+		sunSprite.Draw(position.X, position.Y + height - target * height, 0);
 	}
 }

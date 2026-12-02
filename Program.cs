@@ -11,16 +11,19 @@ internal static class Program
 	[STAThread]
 	public static void Main()
 	{
-		Raylib.InitWindow(1920, 1080, "Plant Jam");
+		Raylib.InitWindow(1000, 1000, "Plant Jam");
 		Raylib.SetTargetFPS(60);
-		Raylib.ToggleFullscreen();
+		// Raylib.ToggleFullscreen();
 
-		var barHeight = 500 * 2;
-		var barWidth = 30;
-		var aimHeight = 120 * 2;
+		var screenHeight = Raylib.GetRenderHeight();
+		var screenWidth = Raylib.GetRenderWidth();
 
-		var bar1 = new Bar(new Vector2(100, Raylib.GetRenderHeight() - barHeight - 100), barHeight, barWidth, aimHeight, Keys.P1B1);
-		var bar2 = new Bar(new Vector2(Raylib.GetRenderWidth() - barWidth - 100, Raylib.GetRenderHeight() - barHeight - 100), barHeight, barWidth, aimHeight, Keys.P2B1);
+		var barHeight = 821-263 - 20;
+		var barWidth = 50;
+		var aimHeight = 120;
+
+		var bar1 = new Bar(new Vector2(600, screenHeight - barHeight - 100), barHeight, barWidth, aimHeight, Keys.P1B1);
+		var bar2 = new Bar(new Vector2(screenWidth - barWidth - 600, screenHeight - barHeight - 100), barHeight, barWidth, aimHeight, Keys.P2B1);
 
 		var target = 0f;
 		var prevTarget = 0.5f;
@@ -30,10 +33,15 @@ internal static class Program
 		var maxTime = 10f;
 		var targetLimit = aimHeight / (float)barHeight / 2f;
 
-		var plant1 = new Vector2(500, 400);
-		var plant2 = new Vector2(200, 400);
-		var h1 = 20f;
-		var h2 = 20f;
+		var plant1Pos = new Vector2(800, screenHeight - 200);
+		var plant2Pos = new Vector2(1300, screenHeight - 200);
+		var h1 = 0f;
+		var h2 = 0f;
+
+		var goal = 300f;
+
+		var plantSprite = new Sprite("images/plant_spritesheet.png", 9, 1, Anchor.BottomCenter);
+		var plantColorSprite = new AnimatedSprite("images/plant-color.png", 9, 2, Anchor.BottomCenter, 2, 9);
 
 		while (!Raylib.WindowShouldClose())
 		{
@@ -65,18 +73,22 @@ internal static class Program
 
 			Raylib.BeginDrawing();
 			{
-				Raylib.ClearBackground(Color.SkyBlue);
+				Raylib.ClearBackground(Color.Black);
+				Raylib.DrawRectangle((screenWidth - screenHeight) / 2, 0, screenHeight, screenHeight, new Color(235, 224, 211));
+				
 				Raylib.DrawText($"FPS: {Raylib.GetFPS()}", 10, 10, 12, Color.Black);
 				Raylib.DrawText($"Target: {target:F2}", 10, 30, 12, Color.Black);
 				Raylib.DrawText($"Next Target: {nextTarget:F2}", 10, 50, 12, Color.Black);
 				Raylib.DrawText($"H1: {h1:F2}", 10, 130, 12, Color.Black);
 				Raylib.DrawText($"H2: {h2:F2}", 10, 150, 12, Color.Black);
 
-				bar1.Draw(target);
-				bar2.Draw(target);
+				bar1.Draw(target, delta);
+				bar2.Draw(target, delta);
 
-				Raylib.DrawRectangleRounded(new Rectangle(plant1.X, plant1.Y - h1, 20, h1), 4, 4, Color.Green);
-				Raylib.DrawRectangleRounded(new Rectangle(plant2.X, plant2.Y - h2, 20, h2), 4, 4, Color.Green);
+				plantSprite.Draw(plant1Pos, (int)(h1 / goal * 9));
+				plantSprite.Draw(plant2Pos, (int)(h2 / goal * 9));
+				plantColorSprite.Draw(plant1Pos, delta, (int)(h1 / goal * 9));
+				plantColorSprite.Draw(plant2Pos, delta, (int)(h2 / goal * 9));
 			}
 			Raylib.EndDrawing();
 		}
